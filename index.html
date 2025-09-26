@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html>
+
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>for u zola</title>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      height: 100vh;
+      overflow: hidden;
+      background-color: black;
+      transition: background 1s ease-in-out;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      position: relative;
+    }
+
+    .switch {
+      position: absolute;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 80px;
+      height: 40px;
+      background-color: #444;
+      border-radius: 20px;
+      cursor: pointer;
+      transition: background-color 0.3s;
+      z-index: 9999;
+    }
+
+    .switch::before {
+      content: "";
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      width: 32px;
+      height: 32px;
+      background-color: white;
+      border-radius: 50%;
+      transition: transform 0.3s;
+    }
+
+    .switch.on {
+      background-color: #ddd;
+    }
+
+    .switch.on::before {
+      transform: translateX(40px);
+    }
+
+   
+    .click-btn {
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 12px 24px;
+      font-size: 16px;
+      background-color: #ff4d6d;
+      border: none;
+      border-radius: 25px;
+      color: white;
+      cursor: pointer;
+      z-index: 9999;
+      transition: transform 0.2s, background 0.3s;
+      display: none; 
+    }
+
+    .click-btn:hover {
+      background-color: #ff1f54;
+      transform: scale(1.1);
+    }
+
+    
+    .sticky-note {
+      position: absolute;
+      padding: 10px;
+      width: 180px;
+      height: 100px;
+      border-radius: 10px;
+      box-shadow: 4px 4px 12px rgba(0,0,0,0.3);
+      font-size: 14px;
+      color: #333;
+      text-align: center;
+      transform: rotate(var(--rotation));
+      animation: fadeIn 0.5s;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: grab;
+      user-select: none;
+    }
+
+    .sticky-note:active {
+      cursor: grabbing;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.8); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    
+    .romantic {
+      background: radial-gradient(circle at top left, #ff9a9e, #fecfef, #fad0c4);
+    }
+
+    
+    .butterfly {
+      position: absolute;
+      font-size: 32px;
+      animation: fly 10s linear forwards;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    @keyframes fly {
+      0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+      20% { opacity: 1; }
+      100% { transform: translateY(-120vh) rotate(360deg); opacity: 0; }
+    }
+
+    
+    .easter-egg {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0);
+      background: white;
+      padding: 30px;
+      border-radius: 15px;
+      text-align: center;
+      box-shadow: 0 0 20px rgba(0,0,0,0.4);
+      font-size: 18px;
+      color: #ff4d6d;
+      z-index: 10000;
+      transition: transform 0.5s ease-in-out;
+    }
+
+    .easter-egg.show {
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    .hearts {
+      position: fixed;
+      font-size: 24px;
+      animation: floatUp 3s forwards;
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(0); opacity: 1; }
+      100% { transform: translateY(-200px); opacity: 0; }
+    }
+  </style>
+
+  
+</head>
+<body>
+  <div id="toggleSwitch" class="switch"></div>
+  <button class="click-btn" id="clickMeBtn">😘</button>
+
+
+  <div id="easterEgg" class="easter-egg">
+    Happy first Anniversary! 😘<br>
+   I hope you enjoyed our getaway together! I love youuuu more than words can express! 😘❤️<br>
+    
+  </div>
+
+  <script>
+    let isOn = false;
+    let butterflyInterval;
+
+    const messages = [
+      "Hiii my babyyy!", "I Love You ❤️", "Mahal na mahal kita zola HAHAHACORNYYY", "I'm so proud of u!❤️",
+      "i'll forever cherish u❤️", "Everytime na nakikita, i can't help ma-mesmerized sa ganda moooo", "ZOLAAA HHAILIKEEUUSOMUCH", "LAKAS NG TAMA MO SAKIN HAHA",
+      "ang prettyyy moo so much! ", "pwede ba manligaw? HAHAHAH", "Hii Zolaa Koalaa ", "andito lang po si DANIDANI WHAHAH",
+      "Hanggang ngayon naalala ko parin suot mo noong first date❤️ ", "i love everything about u lalo na yung... CHARR HAAHHA", "11:11❤️", "Alam mo ba? ang ganda ng mata mooo",
+      "nasa akin yung pantali ng buhok mo muhahaha 😈", "Can't wait na mag graduate tayo togetherr! <3", "tas yung scent mo like omg <3", "Mwahh Mwah zoliii" , "Happy 1st Anniversary!! first subic trip together! "
+    ];
+
+    const colors = ['#fff475', '#ffd3b6', '#ffaaa5', '#dcedc1', '#aec6cf', '#e0bbf9', '#fbc4ab'];
+
+    function toggleLight() {
+      const body = document.body;
+      const switchBtn = document.getElementById("toggleSwitch");
+      const clickBtn = document.getElementById("clickMeBtn");
+
+      isOn = !isOn;
+
+      if (isOn) {
+        body.classList.add("romantic");
+        switchBtn.classList.add("on");
+        clickBtn.style.display = "block"; // show button
+        createStickyNotes();
+        spawnButterflies();
+      } else {
+        body.classList.remove("romantic");
+        switchBtn.classList.remove("on");
+        clickBtn.style.display = "none"; // hide button
+        clearStickyNotes();
+        clearButterflies();
+      }
+    }
+
+    function shuffleArray(array) {
+      for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+    }
+
+    function createStickyNotes() {
+      const noteWidth = 180;
+      const noteHeight = 100;
+      const screenW = window.innerWidth;
+      const screenH = window.innerHeight;
+
+      const clusterWidth = screenW * 0.95;
+      const clusterHeight = screenH * 0.95;
+
+      const startX = (screenW - clusterWidth) / 2;
+      const startY = (screenH - clusterHeight) / 2;
+
+      const padding = 5;
+      const placedRects = [];
+
+      shuffleArray(messages);
+
+      for (let i = 0; i < messages.length; i++) {
+        let tries = 0;
+        let maxTries = 1000;
+        let x, y;
+        let success = false;
+
+        while (tries < maxTries) {
+          x = startX + Math.random() * (clusterWidth - noteWidth);
+          y = startY + Math.random() * (clusterHeight - noteHeight);
+          const newRect = { x, y, width: noteWidth, height: noteHeight };
+
+          const overlapping = placedRects.some(rect =>
+            !(x + noteWidth + padding < rect.x ||
+              x > rect.x + rect.width + padding ||
+              y + noteHeight + padding < rect.y ||
+              y > rect.y + rect.height + padding)
+          );
+
+          if (!overlapping) {
+            placedRects.push(newRect);
+            success = true;
+            break;
+          }
+          tries++;
+        }
+
+        if (!success) continue;
+
+        const note = document.createElement("div");
+        note.classList.add("sticky-note");
+        note.innerText = messages[i];
+        note.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        note.style.left = `${x}px`;
+        note.style.top = `${y}px`;
+        note.style.setProperty('--rotation', `${Math.random() * 10 - 5}deg`);
+        makeDraggable(note);
+        document.body.appendChild(note);
+      }
+    }
+
+    function clearStickyNotes() {
+      document.querySelectorAll(".sticky-note").forEach(note => note.remove());
+    }
+
+    function makeDraggable(el) {
+      let isDragging = false;
+      let offsetX, offsetY;
+
+      el.addEventListener('mousedown', (e) => {
+        isDragging = true;
+        offsetX = e.clientX - el.offsetLeft;
+        offsetY = e.clientY - el.offsetTop;
+        el.style.zIndex = 10000;
+      });
+
+      document.addEventListener('mousemove', (e) => {
+        if (isDragging) {
+          el.style.left = `${e.clientX - offsetX}px`;
+          el.style.top = `${e.clientY - offsetY}px`;
+        }
+      });
+
+      document.addEventListener('mouseup', () => {
+        isDragging = false;
+        el.style.zIndex = '';
+      });
+
+      el.addEventListener('touchstart', (e) => {
+        isDragging = true;
+        const touch = e.touches[0];
+        offsetX = touch.clientX - el.offsetLeft;
+        offsetY = touch.clientY - el.offsetTop;
+        el.style.zIndex = 10000;
+      });
+
+      document.addEventListener('touchmove', (e) => {
+        if (isDragging) {
+          const touch = e.touches[0];
+          el.style.left = `${touch.clientX - offsetX}px`;
+          el.style.top = `${touch.clientY - offsetY}px`;
+        }
+      });
+
+      document.addEventListener('touchend', () => {
+        isDragging = false;
+        el.style.zIndex = '';
+      });
+    }
+
+    const switchBtn = document.getElementById("toggleSwitch");
+    switchBtn.addEventListener("click", toggleLight);
+
+    let holdTimer;
+    switchBtn.addEventListener("mousedown", () => {
+      holdTimer = setTimeout(() => {
+        alert("u will always be the only one <3");
+      }, 3000);
+    });
+
+    switchBtn.addEventListener("mouseup", () => clearTimeout(holdTimer));
+    switchBtn.addEventListener("mouseleave", () => clearTimeout(holdTimer));
+
+
+    function spawnButterflies() {
+      butterflyInterval = setInterval(() => {
+        const butterfly = document.createElement("div");
+        butterfly.classList.add("butterfly");
+        butterfly.innerText = "🦋";
+        butterfly.style.left = Math.random() * window.innerWidth + "px";
+        butterfly.style.top = "100vh";
+        butterfly.style.fontSize = 24 + Math.random() * 24 + "px"; // random size
+        butterfly.style.animationDuration = 6 + Math.random() * 6 + "s"; // random speed
+        document.body.appendChild(butterfly);
+
+        setTimeout(() => butterfly.remove(), 12000);
+      }, 1500);
+    }
+
+    function clearButterflies() {
+      clearInterval(butterflyInterval);
+      document.querySelectorAll(".butterfly").forEach(b => b.remove());
+    }
+
+
+    const clickBtn = document.getElementById("clickMeBtn");
+    const easterEgg = document.getElementById("easterEgg");
+
+    clickBtn.addEventListener("click", () => {
+      easterEgg.classList.add("show");
+
+
+      for (let i = 0; i < 10; i++) {
+        const heart = document.createElement("div");
+        heart.classList.add("hearts");
+        heart.innerText = "❤️";
+        heart.style.left = Math.random() * window.innerWidth + "px";
+        heart.style.top = window.innerHeight - 30 + "px";
+        document.body.appendChild(heart);
+
+        setTimeout(() => heart.remove(), 3000);
+      }
+
+      setTimeout(() => {
+        easterEgg.classList.remove("show");
+      }, 4000);
+    });
+  </script>
+</body>
+</html>
